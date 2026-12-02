@@ -4,6 +4,7 @@ Django settings for config project.
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 # لود کردن فایل .env
@@ -13,7 +14,10 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-(+$^7_#(=gyfzl)4%v87=^e37z@lecg6#b=5@u&f5!n^b=gd0@")
+SECRET_KEY = os.getenv(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-(+$^7_#(=gyfzl)4%v87=^e37z@lecg6#b=5@u&f5!n^b=gd0@",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("true", "1")
@@ -84,9 +88,31 @@ else:
         }
     }
 
+# GitHub API client & cache resilience
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+GITHUB_API_TIMEOUT_CONNECT = float(os.getenv("GITHUB_API_TIMEOUT_CONNECT", "3.05"))
+GITHUB_API_TIMEOUT_READ = float(os.getenv("GITHUB_API_TIMEOUT_READ", "10"))
+GITHUB_API_TIMEOUT = (GITHUB_API_TIMEOUT_CONNECT, GITHUB_API_TIMEOUT_READ)
+GITHUB_CACHE_TTL = int(os.getenv("GITHUB_CACHE_TTL", "300"))
+GITHUB_STALE_CACHE_TTL = int(os.getenv("GITHUB_STALE_CACHE_TTL", "86400"))
+
+# LocMemCache works out of the box for development and Docker. Set
+# CACHE_BACKEND/CACHE_LOCATION to use a shared backend in production.
+CACHES = {
+    "default": {
+        "BACKEND": os.getenv(
+            "CACHE_BACKEND",
+            "django.core.cache.backends.locmem.LocMemCache",
+        ),
+        "LOCATION": os.getenv("CACHE_LOCATION", "github-activity-visualizer"),
+    }
+}
+
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},

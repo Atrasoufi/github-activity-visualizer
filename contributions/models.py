@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils import timezone
 
 
 class GitHubProfile(models.Model):
@@ -21,27 +20,21 @@ class ContributionDay(models.Model):
     ]
 
     profile = models.ForeignKey(
-        GitHubProfile,
-        on_delete=models.CASCADE,
-        related_name="contribution_days"
+        GitHubProfile, on_delete=models.CASCADE, related_name="contribution_days"
     )
     date = models.DateField()
     contribution_count = models.PositiveIntegerField(default=0)
     contribution_level = models.CharField(
-        max_length=20,
-        choices=LEVEL_CHOICES,
-        default="NONE"
+        max_length=20, choices=LEVEL_CHOICES, default="NONE"
     )
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["profile", "date"],
-                name="unique_profile_date"
+                fields=["profile", "date"], name="unique_profile_date"
             )
         ]
         ordering = ["date"]
 
     def __str__(self):
         return f"{self.profile.username} - {self.date}"
-    
